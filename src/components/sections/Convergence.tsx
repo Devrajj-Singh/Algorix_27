@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMotionAllowed } from "@/hooks/useDisplayPreferences";
 import { Emblem } from "../branding/Emblem";
+import { Stage3D } from "../three/Stage3D";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,7 +24,10 @@ export function Convergence({ children }: { children: ReactNode }) {
 
   return (
     <section id="return" ref={root} className="section convergence border-t border-white/10" aria-labelledby="return-title">
-      <div className="conv-art" aria-hidden>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] opacity-70" aria-hidden>
+        <Stage3D scene="wave" className="h-full w-full" fallback={null} />
+      </div>
+      <div className="conv-art relative z-10" aria-hidden>
         <svg viewBox="0 0 1200 320" preserveAspectRatio="none" className="conv-lines">
           {[10, 90, 175].map((y, i) => (
             <g key={y} fill="none" strokeWidth={1.5 - i * 0.25} opacity={0.85 - i * 0.22}>
@@ -34,7 +38,7 @@ export function Convergence({ children }: { children: ReactNode }) {
         </svg>
         <Emblem idPrefix="return" className="conv-emblem" />
       </div>
-      <div className="shell text-center">
+      <div className="shell relative z-10 text-center">
         <h2 id="return-title" className="display text-[clamp(2.25rem,5.8vw,4.5rem)]">
           Your next idea<br />
           <span className="serif-accent text-accent">starts here.</span>

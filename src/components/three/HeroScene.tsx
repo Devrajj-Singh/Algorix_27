@@ -1,7 +1,8 @@
 "use client";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { pointerState } from "@/lib/pointer";
 import { theme } from "@/lib/theme";
 import { facets, orbit, orbitPoint, pixels, NODE_ANGLE, type Point } from "../branding/geometry";
@@ -12,11 +13,26 @@ const S = 0.021;
 const to3 = ([x, y]: Point, z = 0) => new THREE.Vector3((x - 100) * S, (105 - y) * S, z);
 const ease = (x: number) => 1 - Math.pow(1 - THREE.MathUtils.clamp(x, 0, 1), 3);
 
+/** Procedural studio reflection environment (0 KB network asset) for crisp brushed-titanium bevels. */
+function StudioEnv() {
+  const gl = useThree((s) => s.gl);
+  const envTarget = useMemo(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const env = pmrem.fromScene(room, 0.04);
+    room.dispose();
+    pmrem.dispose();
+    return env;
+  }, [gl]);
+  useEffect(() => () => envTarget.dispose(), [envTarget]);
+  return <primitive object={envTarget.texture} attach="environment" />;
+}
+
 function useFacetGeometries() {
   const geos = useMemo(() => facets.map((f) => {
     const shape = new THREE.Shape(f.points.map((p) => { const v = to3(p); return new THREE.Vector2(v.x, v.y); }));
     return new THREE.ExtrudeGeometry(shape, {
-      depth: f.depth * S, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.028, bevelSegments: 1,
+      depth: f.depth * S, bevelEnabled: true, bevelSize: 0.014, bevelThickness: 0.032, bevelSegments: 2,
     });
   }), []);
   useEffect(() => () => geos.forEach((g) => g.dispose()), [geos]);
@@ -43,7 +59,6 @@ function useOrbitGeometry() {
   return geo;
 }
 
-/** Optimus-inspired monochrome sphere of fine orbital points surrounding the brushed-titanium A emblem. */
 function GlyphSphere({ high }: { high: boolean }) {
   const ref = useRef<THREE.Points>(null);
   const { positions, colors } = useMemo(() => {
@@ -104,11 +119,10 @@ function Core({ high }: { high: boolean }) {
     const damp = THREE.MathUtils.damp;
 
     const g = all.current!;
-    g.scale.setScalar(Math.min(1.02, viewport.width / 5.1));
-    g.rotation.y = damp(g.rotation.y, p.x * 0.28 + scroll * 0.75 + Math.sin(t * 0.35) * 0.06, 3.2, dt);
-    g.rotation.x = damp(g.rotation.x, p.y * 0.14 - scroll * 0.16, 3.2, dt);
+    g.scale.setScalar(Math.min(1.02, viewport.width / 5.1) * (1 - scroll * 0.12));
+    g.rotation.y = damp(g.rotation.y, p.x * 0.28 + scroll * 0.88 + Math.sin(t * 0.35) * 0.06, 3.2, dt);
+    g.rotation.x = damp(g.rotation.x, p.y * 0.14 - scroll * 0.22, 3.2, dt);
 
-    // Gate intro transforms once settled to eliminate idle per-frame CPU churn.
     if (!introDone.current) {
       letter.current!.children.forEach((c, i) => {
         const k = 1 - ease((t - 0.12 - i * 0.06) / 0.9);
@@ -119,15 +133,23 @@ function Core({ high }: { high: boolean }) {
       });
       ring.setDrawRange(0, Math.floor((ring.index!.count * ease(t / 1.4)) / 3) * 3);
       if (t > 2.2) {
-        letter.current!.children.forEach((c) => { c.position.set(0, 0, 0); c.rotation.z = 0; c.scale.setScalar(1); });
         ring.setDrawRange(0, ring.index!.count);
         introDone.current = true;
       }
+    } else {
+      // Smooth scroll-linked disassembly as the user scrolls out of the hero section
+      const spread = scroll * 0.62;
+      letter.current!.children.forEach((c, i) => {
+        const a = i * 2.4;
+        c.position.set(Math.cos(a) * spread, Math.sin(a) * spread * 0.75, (i % 2 ? 1 : -1) * spread * 0.9);
+        c.rotation.z = (i % 2 ? 0.18 : -0.18) * spread;
+        c.scale.setScalar(1);
+      });
     }
 
     node.current!.scale.setScalar(ease((t - 1.0) / 0.5) * (1 + Math.sin(t * 2.1) * 0.06));
     bits.current!.children.forEach((c, i) => {
-      c.position.z = Math.sin(t * 0.85 + i) * 0.12;
+      c.position.z = Math.sin(t * 0.85 + i) * 0.12 + scroll * (i % 2 ? 0.35 : -0.35);
       c.rotation.y = t * 0.35 + i;
     });
     keyLight.current!.position.set(p.x * 3.5 - 1.5, -p.y * 2.5 + 1.5, 3);
@@ -137,10 +159,11 @@ function Core({ high }: { high: boolean }) {
   const nodeZ = Math.sin((NODE_ANGLE * Math.PI) / 180) * 0.9 + 0.15;
   return (
     <>
-      <ambientLight intensity={1.15} />
-      <directionalLight position={[-3, 4, 5]} intensity={2.2} color="#ffffff" />
-      <directionalLight position={[4, 1, 3]} intensity={1.05} color="#e4e4e7" />
-      <pointLight ref={keyLight} color={theme.accent} intensity={12} distance={10} />
+      <StudioEnv />
+      <ambientLight intensity={0.75} />
+      <directionalLight position={[-3, 4, 5]} intensity={1.9} color="#ffffff" />
+      <directionalLight position={[4, 1, 3]} intensity={0.85} color="#e4e4e7" />
+      <pointLight ref={keyLight} color={theme.accent} intensity={11} distance={10} />
       <group ref={all}>
         <group ref={letter}>
           {facets.map((f, i) => (
@@ -148,10 +171,11 @@ function Core({ high }: { high: boolean }) {
               <mesh geometry={geos[i]}>
                 <meshStandardMaterial
                   color={f.fill}
-                  metalness={f.fill === theme.accent ? 0.25 : 0.46}
-                  roughness={f.fill === theme.accent ? 0.24 : 0.34}
+                  metalness={f.fill === theme.accent ? 0.28 : 0.72}
+                  roughness={f.fill === theme.accent ? 0.22 : 0.24}
+                  envMapIntensity={f.fill === theme.accent ? 0.9 : 1.25}
                   emissive={f.fill === theme.accent ? theme.accent : f.fill}
-                  emissiveIntensity={f.fill === theme.accent ? 0.32 : 0.16}
+                  emissiveIntensity={f.fill === theme.accent ? 0.28 : 0.08}
                   flatShading
                 />
               </mesh>
@@ -172,8 +196,9 @@ function Core({ high }: { high: boolean }) {
               <boxGeometry args={[px.s * S, px.s * S, px.s * S]} />
               <meshStandardMaterial
                 color={px.fill}
-                metalness={0.5}
-                roughness={0.25}
+                metalness={0.62}
+                roughness={0.22}
+                envMapIntensity={1.1}
                 emissive={px.fill === theme.accent ? theme.accent : "#000000"}
                 emissiveIntensity={px.fill === theme.accent ? 0.35 : 0}
               />

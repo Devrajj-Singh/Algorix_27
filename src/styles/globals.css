@@ -332,6 +332,21 @@
     backdrop-filter: blur(8px);
     transition: width .4s cubic-bezier(.2,.7,.2,1), background .35s ease, border-color .35s ease, box-shadow .35s ease, padding .35s ease;
   }
+  @media (max-width: 390px) {
+    .header-inner {
+      width: calc(100% - 1rem);
+      padding-inline: 0.55rem;
+      gap: 0.35rem;
+    }
+    .header-inner .btn-small {
+      padding: 0.3rem 0.72rem;
+      font-size: 0.75rem;
+      min-height: 2.05rem;
+    }
+    .header-inner .icon-btn {
+      padding-inline: 0.5rem;
+    }
+  }
   .site-header.is-solid .header-inner {
     width: min(100% - 1.75rem, 68rem);
     padding-inline: 1.15rem;
@@ -835,6 +850,116 @@
   .bullets li::marker { color: var(--accent); }
   .band-paper .bullets li::marker { color: var(--fg-paper); }
 
+  /* Problem statement release countdown (works on both dark /challenges and paper #portal) */
+  .release-countdown {
+    margin-top: 1.5rem;
+    padding: 1.15rem 1.35rem;
+    border: 1px solid var(--border-rule);
+    background: rgb(255 255 255 / 0.025);
+    display: grid;
+    gap: 0.55rem;
+    max-width: 34rem;
+  }
+  .release-countdown-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .release-countdown-date {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-steel);
+  }
+  .release-countdown-big {
+    font-family: var(--font-display);
+    font-weight: 450;
+    font-size: clamp(2.25rem, 4.5vw, 3.35rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: var(--fg-primary);
+  }
+  .release-countdown-sub {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .release-countdown-days {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--fg-primary);
+  }
+  .release-countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-block: 0.25rem;
+  }
+  .release-countdown-cell {
+    border: 1px solid var(--border-rule);
+    background: var(--bg-canvas);
+    padding: 0.6rem 0.5rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+  }
+  .release-countdown-num {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 2.8vw, 1.95rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--fg-primary);
+  }
+  .release-countdown-unit {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .release-countdown-note {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--fg-steel);
+  }
+  .band-paper .release-countdown {
+    border-color: var(--border-paper-strong);
+    background: rgb(11 11 13 / 0.035);
+  }
+  .band-paper .release-countdown .live-dot.accent {
+    background: var(--fg-paper);
+    box-shadow: 0 0 0 3px rgb(11 11 13 / 0.14);
+  }
+  .band-paper .release-countdown-label,
+  .band-paper .release-countdown-date,
+  .band-paper .release-countdown-note,
+  .band-paper .release-countdown-unit {
+    color: var(--fg-paper-steel);
+  }
+  .band-paper .release-countdown-big,
+  .band-paper .release-countdown-days,
+  .band-paper .release-countdown-num,
+  .band-paper .release-countdown-sub {
+    color: var(--fg-paper);
+  }
+  .band-paper .release-countdown-cell {
+    border-color: var(--border-paper);
+    background: var(--bg-paper);
+  }
+
   /* ---------- Timeline (Oversized tabular date numerals + crisp hairline rail) ---------- */
   .timeline { position: relative; margin-top: 3rem; border-top: 1px solid var(--border-rule); }
   .timeline-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--border-rule); display: none; }
@@ -1006,6 +1131,14 @@
     transition: transform .22s ease-out;
     overflow: hidden;
   }
+  @media (max-width: 520px) {
+    .pass-card {
+      padding: 1.15rem 1.15rem;
+      aspect-ratio: auto;
+      min-height: 11.75rem;
+      gap: 0.85rem;
+    }
+  }
   .pass-card::before {
     content: "";
     position: absolute;
@@ -1132,9 +1265,181 @@
     color: var(--fg-primary);
     border: 1px solid var(--border-strong);
     font-size: 0.92rem;
-    transition: border-color .2s;
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
   }
   .field-input:focus, .search:focus { border-color: var(--accent); outline: none; }
+  .field-select {
+    appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+    color-scheme: dark;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2394949d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.95rem center;
+  }
+  .field-select option {
+    background: #0b0b0d;
+    color: #f5f5f7;
+  }
+  .field-input.is-invalid {
+    border-color: #f87171;
+    background: rgb(239 68 68 / 0.06);
+  }
+  .field-input.is-invalid:focus {
+    border-color: #f87171;
+    box-shadow: 0 0 0 2px rgb(248 113 113 / 0.22);
+  }
+  .field-error {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: #fca5a5;
+  }
+
+  /* Registration 4-step progress strip */
+  .reg-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--border-rule);
+    background: var(--bg-surface);
+  }
+  @media (min-width: 720px) {
+    .reg-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .reg-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem;
+    border-right: 1px solid var(--border-rule);
+    border-bottom: 1px solid var(--border-rule);
+    position: relative;
+    min-width: 0;
+  }
+  @media (min-width: 720px) {
+    .reg-step { gap: 0.6rem; padding: 0.85rem 1rem; border-bottom: 0; }
+    .reg-step:last-child { border-right: 0; }
+  }
+  @media (max-width: 719px) {
+    .reg-step:nth-child(2n) { border-right: 0; }
+    .reg-step:nth-last-child(-n+2) { border-bottom: 0; }
+  }
+  .reg-step.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .reg-step-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.45rem;
+    height: 1.45rem;
+    padding-inline: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--border-strong);
+    color: var(--fg-muted);
+    flex-shrink: 0;
+  }
+  .reg-step.is-active .reg-step-num {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .reg-step.is-done .reg-step-num {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #050506;
+  }
+  .reg-step-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (min-width: 720px) {
+    .reg-step-label { font-size: 0.66rem; letter-spacing: 0.08em; }
+  }
+  .reg-step.is-active .reg-step-label,
+  .reg-step.is-done .reg-step-label { color: var(--fg-primary); }
+
+  /* Fixed .christuniversity.in email input */
+  .christ-email-wrap {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.85rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    overflow: hidden;
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+  }
+  .christ-email-wrap:focus-within { border-color: var(--accent); }
+  .christ-email-wrap.is-invalid {
+    border-color: #f87171;
+    background: rgb(239 68 68 / 0.06);
+  }
+  .christ-email-wrap.is-invalid:focus-within {
+    border-color: #f87171;
+    box-shadow: 0 0 0 2px rgb(248 113 113 / 0.22);
+  }
+  .christ-email-input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--fg-primary);
+    padding: 0.55rem 0.7rem 0.55rem 0.9rem;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .christ-email-input::placeholder { color: var(--fg-muted); }
+  .christ-email-suffix {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0.55rem 0.8rem;
+    border-left: 1px solid var(--border-rule);
+    background: var(--bg-elevated);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--fg-primary);
+    user-select: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 440px) {
+    .christ-email-input { padding-inline: 0.6rem 0.45rem; font-size: 0.84rem; }
+    .christ-email-suffix { padding-inline: 0.5rem; font-size: 0.64rem; }
+  }
+
+  /* Final immutable registration confirmation modal (<dialog>) */
+  .confirm-dialog {
+    margin: auto;
+    padding: 0;
+    width: min(100% - 1.5rem, 52rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    background: #0d0d10;
+    color: var(--fg-primary);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 40px 100px -20px #000;
+  }
+  .confirm-dialog::backdrop {
+    background: rgb(0 0 0 / 0.74);
+    backdrop-filter: blur(8px);
+  }
 
   .chip {
     min-height: 2.35rem;

@@ -2,7 +2,22 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { SceneCanvas, type SceneProps } from "./shared";
+
+function PortalEnv() {
+  const gl = useThree((s) => s.gl);
+  const envTarget = useMemo(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const env = pmrem.fromScene(room, 0.05);
+    room.dispose();
+    pmrem.dispose();
+    return env;
+  }, [gl]);
+  useEffect(() => () => envTarget.dispose(), [envTarget]);
+  return <primitive object={envTarget.texture} attach="environment" />;
+}
 
 const vertex = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 const fragment = `
@@ -63,8 +78,9 @@ function Portal({ high }: { high: boolean }) {
 
   return (
     <>
-      <ambientLight intensity={1.1} />
-      <directionalLight position={[-3, 4, 4]} intensity={1.2} />
+      <PortalEnv />
+      <ambientLight intensity={0.95} />
+      <directionalLight position={[-3, 4, 4]} intensity={1.35} />
       <group ref={root}>
         {rings.map((ring, i) => (
           <group key={ring.r} ref={(g) => { spin.current[i] = g; }} position-z={ring.z}>

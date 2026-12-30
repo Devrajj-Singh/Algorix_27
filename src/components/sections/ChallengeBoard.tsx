@@ -3,6 +3,7 @@ import { event } from "@/config/event";
 import { schedule } from "@/config/schedule";
 import { formatDate, formatTime } from "@/lib/dates";
 import { ChallengeTabs } from "./ChallengeTabs";
+import { ReleaseCountdown } from "./ReleaseCountdown";
 
 /** Server component on purpose: unreleased statements are never sent to the browser. */
 export function ChallengeBoard({ heading = "h3" }: { heading?: "h2" | "h3" }) {
@@ -25,6 +26,7 @@ export function ChallengeBoard({ heading = "h3" }: { heading?: "h2" | "h3" }) {
                 <p className="mt-3 max-w-xl text-sm opacity-75">
                   Scheduled release: {formatDate(release.date)}. {formatTime(release)}. Only confirmed statements are published directly to this portal.
                 </p>
+                <ReleaseCountdown milestone={release} />
               </div>
             ),
           },

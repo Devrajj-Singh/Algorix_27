@@ -28,6 +28,19 @@ export default function About() {
         intro="Beyond the algorithm: a focused week for computational thinking, engineering craft, and collaborative building."
       />
       <div className="shell section-tight">
+        <div className="mb-10 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
+          {[
+            ["01 / Build", "Turn real problem statements into working prototypes under focused time constraints."],
+            ["02 / Collaborate", "Work in teams of three combining engineering, architecture, and product design."],
+            ["03 / Present", "Demo finished projects live in person before evaluators on campus."],
+          ].map(([title, desc]) => (
+            <div key={title} className="bg-surface p-6" data-spotlight>
+              <p className="mono text-[0.68rem] uppercase tracking-[0.12em] text-accent">{title}</p>
+              <p className="mt-2.5 text-sm text-steel">{desc}</p>
+            </div>
+          ))}
+        </div>
+
         {blocks.map(([h, p]) => (
           <Reveal key={h} className="row">
             <h2 className="mono text-xs uppercase tracking-[0.12em] text-muted">{h}</h2>

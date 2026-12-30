@@ -68,7 +68,7 @@ export function CommandPalette() {
       { id: "schedule", group: "Navigate", label: "Schedule & timeline", hint: "/schedule", kind: "route", href: "/schedule" },
       { id: "announcements", group: "Navigate", label: "Announcements", hint: "/announcements", kind: "route", href: "/announcements" },
       { id: "results", group: "Navigate", label: "Results", hint: "/results", kind: "route", href: "/results" },
-      { id: "register", group: "Navigate", label: "Register & Team Pass", hint: "/register", kind: "route", href: "/register" },
+      { id: "register", group: "Navigate", label: "Registration & Team Passes", hint: "/register", kind: "route", href: "/register" },
       { id: "faq", group: "Navigate", label: "FAQ", hint: "/faq", kind: "route", href: "/faq" },
       { id: "ics", group: "Actions", label: "Download calendar (.ics)", hint: "IST", kind: "ics" },
       { id: "motion", group: "Preferences", label: motion ? "Enable reduced motion" : "Disable reduced motion", hint: "A11y", kind: "motion" },

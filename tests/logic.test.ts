@@ -10,6 +10,19 @@ import { eventStatus, milestoneStatus, nextTarget } from "@/lib/status";
 import { registrationView } from "@/lib/registration";
 import { makeQr } from "@/lib/qr";
 import { buildIcs, googleCalendarUrl, scheduleSpanLabel, scheduleSpanShort } from "@/lib/calendar";
+import { csvCell, teamsToCsv } from "@/lib/csv";
+import {
+  DEPARTMENTS,
+  YEARS_OF_STUDY,
+  buildChristEmail,
+  friendlyAuthError,
+  isChristEmail,
+  normalizeChristPrefix,
+  validateTeamFields,
+  validateTeamSubmission,
+  type TeamMemberInput,
+  type TeamRecord,
+} from "@/lib/team-validation";
 import type { Milestone } from "@/types";
 
 const get = (id: Milestone["id"]) => schedule.find((m) => m.id === id)!;
@@ -128,5 +141,89 @@ describe("no invented content ships", () => {
   it("keeps the confirmed prizes and team size", () => {
     expect(event.prizes.map((p) => p.amount)).toEqual([1000, 700, 500]);
     expect(event.teamSize).toBe(3);
+  });
+});
+
+describe("team registration validation and CSV export", () => {
+  const validMembers: TeamMemberInput[] = [
+    { full_name: "Alice Kumar", email: "alice@bcah.christuniversity.in", phone: "9876543210", roll_number: "2401", department: "School of Sciences", year_of_study: "2nd Year", pass_role: "Builder" },
+    { full_name: "Bob Verma", email: "bob@bscds.christuniversity.in", phone: "9876543211", roll_number: "2402", department: "School of Business and Management", year_of_study: "3rd Year", pass_role: "Architect" },
+    { full_name: "Carol Rao", email: "carol@aiml.christuniversity.in", phone: "9876543212", roll_number: "2403", department: "School of Law", year_of_study: "4th Year", pass_role: "Designer" },
+  ];
+
+  it("exposes all 7 Christ University schools and 1st-4th Year dropdown options", () => {
+    expect(DEPARTMENTS).toHaveLength(7);
+    expect(DEPARTMENTS).toContain("School of Commerce, Finance and Accountancy");
+    expect(YEARS_OF_STUDY).toEqual(["1st Year", "2nd Year", "3rd Year", "4th Year"]);
+  });
+
+  it("rejects department or year values outside the approved dropdown lists", () => {
+    const badDept = [validMembers[0], { ...validMembers[1], department: "Random Dept" }, validMembers[2]];
+    expect(validateTeamFields("Neural Forge", "alice@bcah.christuniversity.in", badDept).errors["m1.department"]).toMatch(/7 listed schools/i);
+    const badYear = [validMembers[0], { ...validMembers[1], year_of_study: "5th Year" }, validMembers[2]];
+    expect(validateTeamFields("Neural Forge", "alice@bcah.christuniversity.in", badYear).errors["m1.year_of_study"]).toMatch(/1st Year to 4th Year/i);
+  });
+
+  it("enforces official .christuniversity.in email helpers cleanly", () => {
+    expect(isChristEmail("devraj.singh@bcah.christuniversity.in")).toBe(true);
+    expect(isChristEmail("devraj@gmail.com")).toBe(false);
+    expect(isChristEmail("devraj@gmail.com.christuniversity.in")).toBe(false);
+    expect(normalizeChristPrefix("Devraj.Singh@BCAH.christuniversity.in")).toBe("devraj.singh@bcah");
+    expect(buildChristEmail("devraj.singh@bcah.christuniversity.in")).toBe("devraj.singh@bcah.christuniversity.in");
+    expect(buildChristEmail("devraj.singh@bcah")).toBe("devraj.singh@bcah.christuniversity.in");
+    expect(buildChristEmail("")).toBe("");
+  });
+
+  it("accepts a valid 3-member team matching leader email", () => {
+    expect(validateTeamSubmission("Neural Forge", "alice@bcah.christuniversity.in", validMembers)).toBeNull();
+    expect(validateTeamFields("Neural Forge", "alice@bcah.christuniversity.in", validMembers)).toEqual({
+      errors: {},
+      firstField: null,
+      summary: null,
+    });
+  });
+
+  it("rejects mismatched leader email, non-Christ email, personal provider prefix, duplicate email, or duplicate roll number", () => {
+    expect(validateTeamSubmission("Neural Forge", "other@bcah.christuniversity.in", validMembers)).toMatch(/match your signed-in account/i);
+    const nonChrist = [validMembers[0], { ...validMembers[1], email: "bob@gmail.com" }, validMembers[2]];
+    expect(validateTeamFields("Neural Forge", "alice@bcah.christuniversity.in", nonChrist).firstField).toBe("m1.email");
+    const gmailWithSuffix = [validMembers[0], { ...validMembers[1], email: "bob@gmail.com.christuniversity.in" }, validMembers[2]];
+    expect(validateTeamFields("Neural Forge", "alice@bcah.christuniversity.in", gmailWithSuffix).errors["m1.email"]).toMatch(/personal provider/i);
+    const dupEmail = [validMembers[0], { ...validMembers[1], email: "ALICE@bcah.christuniversity.in" }, validMembers[2]];
+    expect(validateTeamSubmission("Neural Forge", "alice@bcah.christuniversity.in", dupEmail)).toMatch(/duplicate email/i);
+    const dupRoll = [validMembers[0], { ...validMembers[1], roll_number: "2401" }, validMembers[2]];
+    expect(validateTeamSubmission("Neural Forge", "alice@bcah.christuniversity.in", dupRoll)).toMatch(/duplicate roll/i);
+  });
+
+  it("reports the first invalid field in form order", () => {
+    const res = validateTeamFields("A", "alice@bcah.christuniversity.in", [
+      validMembers[0],
+      { ...validMembers[1], phone: "123" },
+      validMembers[2],
+    ]);
+    expect(res.firstField).toBe("teamName");
+    expect(res.errors["m1.phone"]).toMatch(/10–15 digits/);
+  });
+
+  it("sanitizes CSV formula injection and flattens teams cleanly", () => {
+    expect(csvCell("=CMD('calc')")).toBe(`"'=CMD('calc')"`);
+    const sample: TeamRecord = {
+      id: "t1",
+      team_code: "AX27-AB12CD",
+      team_name: "=TeamEvil",
+      leader_email: "alice@bcah.christuniversity.in",
+      status: "confirmed",
+      created_at: "2027-01-10T05:30:00Z",
+      members: validMembers.map((m, i) => ({ ...m, id: `m${i}`, slot: (i + 1) as 1 | 2 | 3, is_leader: i === 0 })),
+    };
+    const csv = teamsToCsv([sample]);
+    expect(csv).toContain(`"'=TeamEvil"`);
+    expect(csv).toContain("AX27-AB12CD");
+    expect(csv.trim().split("\r\n")).toHaveLength(4); // header + 3 members
+  });
+
+  it("maps Supabase auth errors to friendly guidance", () => {
+    expect(friendlyAuthError("Invalid login credentials")).toMatch(/Incorrect email or password/);
+    expect(friendlyAuthError("User already registered")).toMatch(/Sign In/i);
   });
 });

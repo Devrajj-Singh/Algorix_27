@@ -13,12 +13,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function Rounds() {
   const root = useRef<HTMLElement>(null);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
   const motion = useMotionAllowed();
 
   useEffect(() => {
     if (!motion) return;
     const mm = gsap.matchMedia(root);
-    // Pinned horizontal pipeline journey on wide desktops with ample height.
     mm.add("(min-width: 1024px) and (min-height: 700px)", () => {
       const section = root.current!;
       section.classList.add("is-horizontal");
@@ -35,12 +35,27 @@ export function Rounds() {
           },
         },
       });
+      triggerRef.current = tl.scrollTrigger ?? null;
       tl.to(track, { x: () => -distance(), ease: "none" })
         .fromTo(".stage-fill", { scaleX: 0.08 }, { scaleX: 1, ease: "none" }, 0);
-      return () => section.classList.remove("is-horizontal");
+      return () => {
+        triggerRef.current = null;
+        section.classList.remove("is-horizontal");
+      };
     });
     return () => mm.revert();
   }, [motion]);
+
+  const jumpToStage = (idx: number) => {
+    const st = triggerRef.current;
+    if (st) {
+      const targetY = st.start + (st.end - st.start) * (idx / (event.rounds.length - 1));
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+      return;
+    }
+    const target = root.current?.querySelectorAll<HTMLElement>(".round")[idx];
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   return (
     <section id="stages" ref={root} className="section rounds border-t border-white/10" aria-labelledby="stages-title">
@@ -52,12 +67,17 @@ export function Rounds() {
           title="From spark"
           steel="to stage."
         />
-        <div className="stage-meter" aria-hidden>
-          <span className="stage-fill" />
+        <div className="stage-meter" role="group" aria-label="Jump to stage">
+          <span className="stage-fill" aria-hidden />
           {event.rounds.map((r, i) => (
-            <span key={r.number} className={`stage-step ${i === 0 ? "is-active" : ""}`}>
+            <button
+              key={r.number}
+              type="button"
+              onClick={() => jumpToStage(i)}
+              className={`stage-step text-left cursor-pointer hover:text-ink ${i === 0 ? "is-active" : ""}`}
+            >
               {r.number} / {r.name}
-            </span>
+            </button>
           ))}
         </div>
       </div>

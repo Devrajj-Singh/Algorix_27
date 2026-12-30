@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { event } from "@/config/event";
 import { useMotionAllowed } from "@/hooks/useDisplayPreferences";
+import { Stage3D } from "../three/Stage3D";
 import { SectionHeading } from "./SectionHeading";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,7 +13,7 @@ const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 /**
  * Warm-paper alternating Recognition section (#F6F5F1).
  * First Prize sits in a stark obsidian featured card (#0B0B0D) with Signal Lime (#C8FF3D)
- * numerals (16.8:1 contrast), flanked by crisp paper cards for 2nd & 3rd place.
+ * numerals (16.8:1 contrast) + subtle rotating octahedron monolith on High quality.
  */
 export function Awards() {
   const root = useRef<HTMLElement>(null);
@@ -56,14 +57,19 @@ export function Awards() {
 
         <ol className="awards-grid mt-12">
           {event.prizes.map((p) => (
-            <li key={p.place} className={`award-card ${p.place === 1 ? "is-first" : ""}`} data-spotlight>
-              <div className="flex items-center justify-between gap-3">
+            <li key={p.place} className={`award-card relative overflow-hidden ${p.place === 1 ? "is-first" : ""}`} data-spotlight>
+              {p.place === 1 && (
+                <div className="pointer-events-none absolute -right-4 -top-4 h-36 w-36 opacity-85" aria-hidden>
+                  <Stage3D scene="monolith" highOnly className="h-full w-full" fallback={null} />
+                </div>
+              )}
+              <div className="relative z-10 flex items-center justify-between gap-3">
                 <span className="award-meta mono text-[0.72rem] uppercase tracking-[0.12em]">
                   0{p.place} / {p.label}
                 </span>
                 {p.place === 1 && <span className="live-dot accent" aria-hidden />}
               </div>
-              <div>
+              <div className="relative z-10">
                 <p className="award-amount">{rupees(p.amount)}</p>
                 <p className="award-desc mt-2.5 text-sm">
                   Awarded to the {p.place === 1 ? "winning" : p.place === 2 ? "runner-up" : "third-place"} team of {event.teamSize}.

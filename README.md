@@ -1,15 +1,24 @@
-# ALGORIX'27 website
+# ALGORIX'27 Website
 
-Next.js (static export), React, TypeScript, Tailwind, GSAP, Motion, Three.js.
+Official hackathon portal for **ALGORIX'27** (TCS Club, CHRIST (Deemed to be University), Delhi NCR Campus).  
+Built with Next.js 16 (`output: "export"`), React 19, TypeScript, Tailwind CSS v4, GSAP, Motion, Three.js, and Supabase.
 
-    npm install
-    npm run dev        # http://localhost:3000
-    npm run check      # lint, types, unit tests, build
-    npm run test:e2e   # browser checks (needs Chrome; set CHROME_PATH if not /usr/bin/google-chrome)
-    npm run preview    # serve out/
-    npm run brand      # redraw favicon and social image (needs Chrome)
+## Local Development
 
-Routes: / /about /challenges /schedule /announcements /results /register /faq
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run check      # eslint, typecheck, vitest unit tests, production build (out/)
+npm run test:e2e   # cross-viewport responsiveness + WCAG 2.2 AA + WebGL2 Playwright suite
+npm run preview    # serve static out/ locally
+npm run brand      # redraw favicon and OpenGraph social image
+```
 
-- docs/ORGANISER_GUIDE.md — editing content
-- docs/DEPLOYMENT.md, DESIGN_SYSTEM.md, ANIMATION_GUIDE.md
+## Routes
+`/` · `/about` · `/challenges` · `/schedule` · `/announcements` · `/results` · `/register` · `/faq` · `/admin`
+
+## Guides
+- [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) — Free-plan Supabase schema, Auth, and `/admin` access
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Cloudflare Pages / Workers production deployment
+- [`docs/ORGANISER_GUIDE.md`](docs/ORGANISER_GUIDE.md) — Updating schedule, challenges, announcements, and results
+- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) · [`docs/ANIMATION_GUIDE.md`](docs/ANIMATION_GUIDE.md)

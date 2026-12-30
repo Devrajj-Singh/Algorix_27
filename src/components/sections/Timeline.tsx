@@ -5,6 +5,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { schedule } from "@/config/schedule";
 import { useMotionAllowed } from "@/hooks/useDisplayPreferences";
 import { formatDate, formatTime, toInstant } from "@/lib/dates";
+import { nextTarget } from "@/lib/status";
+import { useNow } from "@/hooks/useNow";
 import { StatusBadge } from "../ui/StatusBadge";
 import { AddToGoogleLink } from "../ui/CalendarActions";
 
@@ -27,6 +29,8 @@ export function Timeline({ heading = "h3", filterStage = "all", showCalendar = f
 }) {
   const root = useRef<HTMLDivElement>(null);
   const motion = useMotionAllowed();
+  const now = useNow();
+  const nextId = now === null ? null : nextTarget(schedule, now)?.id ?? null;
   const H = heading;
   const items = filterStage === "all" ? schedule : schedule.filter((m) => m.stage === filterStage);
 
@@ -54,7 +58,11 @@ export function Timeline({ heading = "h3", filterStage = "all", showCalendar = f
     <div ref={root} className="timeline">
       <ol>
         {items.map((m) => (
-          <li key={m.id} className={`milestone stage-${m.stage}`} data-spotlight>
+          <li
+            key={m.id}
+            className={`milestone stage-${m.stage} ${nextId === m.id ? "border-l-2! border-l-[#c8ff3d]!" : ""}`}
+            data-spotlight
+          >
             <div className="flex items-baseline gap-2.5 whitespace-nowrap">
               <span className="milestone-day">{shortDayRange(m.date, m.endDate)}</span>
               <span className="mono text-[0.7rem] tracking-[0.1em] text-muted">{shortMonth(m.date)}</span>

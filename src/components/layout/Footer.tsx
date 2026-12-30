@@ -55,6 +55,7 @@ export function Footer() {
             <ul className="mt-4 grid gap-2 text-sm text-steel">
               <li><a className="footer-link" href="/feed.xml">RSS Feed</a></li>
               <li><FooterCalendarButton /></li>
+              <li><Link className="footer-link" href="/admin">Admin Portal</Link></li>
               {event.classroomUrl && (
                 <li><a className="footer-link" href={event.classroomUrl} target="_blank" rel="noopener noreferrer">Google Classroom</a></li>
               )}

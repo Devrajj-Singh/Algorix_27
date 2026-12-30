@@ -6,6 +6,8 @@ import { useMotionAllowed, useQualityMode } from "@/hooks/useDisplayPreferences"
 const scenes = {
   hero: dynamic(() => import("./HeroScene"), { ssr: false }),
   portal: dynamic(() => import("./PortalScene"), { ssr: false }),
+  wave: dynamic(() => import("./DotMatrixWave"), { ssr: false }),
+  monolith: dynamic(() => import("./PrizeMonolith"), { ssr: false }),
 };
 
 class Boundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
@@ -24,8 +26,9 @@ function hasWebGL2(): boolean {
   return cachedWebGL2;
 }
 
-function capable(quality: "auto" | "high" | "lite"): boolean {
+function capable(quality: "auto" | "high" | "lite", requireHigh: boolean): boolean {
   if (quality === "lite") return false;
+  if (requireHigh && quality !== "high") return false;
   if (!window.matchMedia("(min-width: 1024px)").matches) return false;
   if (quality === "auto" && (navigator.hardwareConcurrency ?? 8) < 4) return false;
   return hasWebGL2();
@@ -35,7 +38,17 @@ function capable(quality: "auto" | "high" | "lite"): boolean {
  * Progressive WebGL2 stage with clean teardown and re-mount support.
  * Switching Lite -> High/Auto or Reduced -> Full resets ready/failed state so WebGL2 reliably restarts.
  */
-export function Stage3D({ scene, fallback, className }: { scene: keyof typeof scenes; fallback: ReactNode; className?: string }) {
+export function Stage3D({
+  scene,
+  fallback,
+  className,
+  highOnly = false,
+}: {
+  scene: keyof typeof scenes;
+  fallback: ReactNode;
+  className?: string;
+  highOnly?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const motion = useMotionAllowed();
   const quality = useQualityMode();
@@ -47,7 +60,7 @@ export function Stage3D({ scene, fallback, className }: { scene: keyof typeof sc
   const [mountKey, setMountKey] = useState(0);
   const Scene = scenes[scene];
 
-  const enabled = motion && quality !== "lite";
+  const enabled = motion && quality !== "lite" && (!highOnly || quality === "high");
   if (enabled !== prevEnabled) {
     setPrevEnabled(enabled);
     setReady(false);
@@ -60,11 +73,11 @@ export function Stage3D({ scene, fallback, className }: { scene: keyof typeof sc
     let idle: ReturnType<typeof setTimeout> | undefined;
     const io = new IntersectionObserver(([e]) => {
       setVisible(e.isIntersecting);
-      if (e.isIntersecting && capable(quality)) idle ??= setTimeout(() => setLoad(true), 240);
+      if (e.isIntersecting && capable(quality, highOnly)) idle ??= setTimeout(() => setLoad(true), 240);
     }, { rootMargin: "140px" });
     io.observe(el);
     return () => { io.disconnect(); clearTimeout(idle); };
-  }, [quality, motion]);
+  }, [quality, motion, highOnly]);
 
   const live = enabled && load && !failed;
   const shown = live && ready;

@@ -1,33 +1,44 @@
-# Deployment
+# Deployment (Cloudflare & Static Hosts)
 
-A static export: any static host works (college web server, Netlify, Cloudflare Pages, GitHub Pages, Vercel).
-No server, database or secrets.
+ALGORIX'27 compiles to a pure static site (`out/`), so zero Node.js server is required in production.
 
-    npm ci
-    NEXT_PUBLIC_SITE_URL=https://your-domain npm run build      # output: out/
+## Option A — Cloudflare Pages (Recommended)
+1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
+2. Select repository **`Devrajj-Singh/Algorix_27`** (`main` branch).
+3. Configure build settings:
+   - **Framework preset:** `Next.js (Static HTML Export)`
+   - **Build command:** `npm run build`
+   - **Build output directory:** `out`
+   - **Node version:** `.node-version` pins **Node 22** automatically (`>=20.9` required).
+4. Add **Environment Variables** (Production & Preview):
+   - `NEXT_PUBLIC_SUPABASE_URL` — your `https://<ref>.supabase.co` URL
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — your Supabase Publishable / Anon key *(never `service_role`)*
+   - `NEXT_PUBLIC_SITE_URL` *(optional)* — your custom domain (e.g. `https://algorix27.in`). If omitted, `next.config.ts` falls back automatically to `CF_PAGES_URL`.
+5. Click **Save and Deploy**.
 
-- **Set `NEXT_PUBLIC_SITE_URL`** (or put it in `.env.production.local`). Without it there are no canonical
-  links, no social preview image tag and the sitemap is empty.
-- Sub-folder hosting: also set `NEXT_PUBLIC_BASE_PATH=/algorix27`. Preview with the same variable.
-  On GitHub Pages add an empty file `out/.nojekyll`.
-- Build settings for hosted services: command `npm run build`, publish directory `out`.
-- Domain: add it in the host's dashboard and create the DNS record the host asks for, then rebuild with that URL.
-- Missing pages: configure the host to serve `404.html`.
+Cloudflare Pages reads [`public/_headers`](../public/_headers) automatically (`out/_headers`) for strict CSP security headers and 1-year immutable caching on `/_next/static/*`, and serves `out/404.html` on missing routes.
 
-## Security headers
-`public/_headers` is read by Netlify and Cloudflare Pages only. On other hosts copy the same headers
-into the server settings. The policy assumes the site is at a domain root and adds no third parties.
-It has not been tested on a live host: after deploying, open the browser console and check for blocked items.
+## Option B — Cloudflare Workers (Static Assets / Wrangler)
+[`wrangler.jsonc`](../wrangler.jsonc) is included at the repo root (`assets.directory = "./out"`). Build and deploy with:
 
-## External services
-Only the Google Form (and Google Classroom, if linked), reached by an ordinary link.
-Fonts are bundled. No analytics or third-party scripts.
+```bash
+npm run build
+npx wrangler deploy
+```
 
-## Checklist
-- [ ] Google Form link set, QR scanned with a phone
-- [ ] Venue, contacts, eligibility filled in
-- [ ] Times confirmed where known
-- [ ] `npm run check` passes
-- [ ] Built with the real `NEXT_PUBLIC_SITE_URL`
-- [ ] All pages opened on a real phone and a laptop
-- [ ] Social preview checked by pasting the link into a chat
+## Supabase URL Configuration (After Deploy)
+In **Supabase Dashboard → Authentication → URL Configuration**:
+- Set **Site URL** to your live Cloudflare URL (e.g. `https://algorix-27.pages.dev` or custom domain).
+- Add your production & preview URLs (`https://*.pages.dev/**`) to **Redirect URLs**.
+
+## Next.js 16 Static RSC Prefetch Note
+Next.js 16 static export places segment payloads in `__next.<seg>/__PAGE__.txt` while client prefetch may request dotted paths (`__next.<seg>.__PAGE__.txt`). Local preview (`scripts/serve.mjs`) maps these cleanly; Cloudflare Pages falls back to direct HTML navigation transparently.
+
+## Pre-Launch Checklist
+- [ ] [`supabase/schema.sql`](../supabase/schema.sql) (or incremental migrations in `supabase/`) executed and **Confirm email** turned OFF (or custom SMTP configured)
+- [ ] Organiser UID inserted into `public.admin_users`
+- [ ] Registration opened via `/admin/` (or kept stopped until launch hour)
+- [ ] `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (and `NEXT_PUBLIC_SITE_URL` for custom domain) set in Cloudflare build environment
+- [ ] Test one real registration → download all 3 official passes → confirm team & members appear on `/admin/` → delete test team
+- [ ] Scan `/register/` QR with a real phone and confirm it opens your live Cloudflare URL
+- [ ] `npm run check` and `npm run test:e2e` pass cleanly

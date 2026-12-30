@@ -5,6 +5,7 @@ import { Emblem } from "../branding/Emblem";
 import { Stage3D } from "../three/Stage3D";
 import { ButtonLink } from "../ui/ButtonLink";
 import { Countdown } from "../ui/Countdown";
+import { HeroRegisterButton } from "../registration/HeroRegisterButton";
 import { ScrambleWord } from "./ScrambleWord";
 
 /** Crisp SVG glyph ring + titanium emblem fallback (zero WebGL needed, fast first paint). */
@@ -67,7 +68,7 @@ export function Hero() {
           </p>
           <div className="intro mt-7 flex flex-wrap items-center gap-3" style={{ ["--d" as string]: "420ms" }}>
             <ButtonLink href="/#network">Explore event</ButtonLink>
-            <ButtonLink href="/register" variant="ghost">Register &amp; Pass</ButtonLink>
+            <HeroRegisterButton />
           </div>
         </div>
 

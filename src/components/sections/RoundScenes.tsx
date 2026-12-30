@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useMotionAllowed } from "@/hooks/useDisplayPreferences";
 
 function highlightLine(line: string) {
-  // Clean IDE token coloring strictly inside the Obsidian Monograph palette.
   const kw = line.match(/^(export const )(\w+)( = \{)$/);
   if (kw) {
     return (
@@ -42,8 +41,8 @@ function highlightLine(line: string) {
 }
 
 /**
- * Optimus-style sharp-corner macOS-dot code terminal displaying syntax-highlighted round config specs.
- * Server renders complete code cleanly (zero layout shift / zero hydration mismatch).
+ * Optimus-style sharp-corner macOS-dot code terminal displaying syntax-highlighted round config specs
+ * with a one-click Copy button.
  */
 export function RoundTerminal({ filename, lines, progress }: { filename: string; lines: string[]; progress: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -51,6 +50,7 @@ export function RoundTerminal({ filename, lines, progress }: { filename: string;
   const fullText = lines.join("\n");
   const [typed, setTyped] = useState(fullText.length);
   const [started, setStarted] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!motion || !ref.current) return;
@@ -73,6 +73,13 @@ export function RoundTerminal({ filename, lines, progress }: { filename: string;
     return () => clearInterval(timer);
   }, [fullText, motion, started]);
 
+  const copy = () => {
+    navigator.clipboard?.writeText(fullText).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    }).catch(() => {});
+  };
+
   const shown = motion && started ? fullText.slice(0, typed) : fullText;
   const shownLines = shown.split("\n");
 
@@ -81,10 +88,15 @@ export function RoundTerminal({ filename, lines, progress }: { filename: string;
       <div className="terminal-bar">
         <span className="terminal-dots" aria-hidden><i /><i /><i /></span>
         <span>{filename}</span>
-        <span className="inline-flex items-center gap-1.5 text-ink">
-          <span className="live-dot accent" aria-hidden />
-          spec
-        </span>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 mono text-[0.66rem] text-steel transition hover:bg-white/5 hover:text-ink cursor-pointer"
+          onClick={copy}
+          aria-label={`Copy ${filename}`}
+        >
+          <span className={`live-dot ${copied ? "accent" : ""}`} aria-hidden />
+          {copied ? "copied" : "copy"}
+        </button>
       </div>
       <div className="pipeline-progress" aria-hidden>
         <span style={{ width: `${progress}%` }} />
