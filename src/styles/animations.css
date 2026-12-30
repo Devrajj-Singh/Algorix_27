@@ -1,0 +1,54 @@
+/* Ambient and entrance motion. Strictly gated behind prefers-reduced-motion
+   AND the on-site Display Options toggle (data-motion="reduced"). */
+@media (prefers-reduced-motion: no-preference) {
+  .route { animation: fade .32s ease-out; }
+  .emblem-animate .facet { animation: facet .65s cubic-bezier(.2,.7,.2,1) calc(180ms + var(--i) * 55ms) backwards; transform-origin: 100px 105px; }
+  .emblem-animate .orbit-line { stroke-dasharray: 1; animation: draw 1s cubic-bezier(.25,.7,.2,1) .12s backwards; }
+  .emblem-animate .node { animation: fade .45s ease-out .95s backwards; }
+  .emblem-animate .pixels rect { animation: fade .35s ease-out calc(80ms + var(--i) * 50ms) backwards; }
+  .pulse-dot { animation: pulse-dot 2.4s ease-in-out infinite; }
+  .marquee-track { animation: marquee 34s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .cursor-blink { animation: blink 1s steps(1) infinite; }
+  .spin-slow { transform-origin: 200px 200px; animation: spin calc(28s + var(--i) * 14s) linear infinite; }
+  .spin-slow:nth-of-type(odd) { animation-direction: reverse; }
+  .reveal { transition: opacity .55s cubic-bezier(.2,.7,.2,1), translate .55s cubic-bezier(.2,.7,.2,1); }
+  .reveal-wait { opacity: 0; translate: 0 20px; }
+  .signal-flow { stroke-dasharray: 8 10; animation: flow 2.4s linear infinite; }
+  .ascii-spin { animation: breathe 7s ease-in-out infinite; }
+  .digit-roll { animation: digit-in .28s cubic-bezier(.2,.8,.2,1); }
+  .scroll-cue span { animation: cue 2.4s ease-in-out infinite; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .intro { animation: rise .65s cubic-bezier(.2,.7,.2,1) var(--d, 0ms) backwards; }
+  .hero-title .line > span { animation: line-up .75s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) backwards; }
+}
+
+/* On-site reduced motion */
+html[data-motion="reduced"] { scroll-behavior: auto; }
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+  animation: none !important; transition: none !important;
+}
+html[data-motion="reduced"] .reveal-wait { opacity: 1 !important; translate: none !important; }
+html[data-quality="lite"] .grain-layer { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .reveal-wait { opacity: 1 !important; translate: none !important; }
+}
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes line-up { from { transform: translateY(108%); } }
+@keyframes facet { from { opacity: 0; transform: scale(1.18) rotate(-4deg); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes cue { 50% { transform: translateY(7px); opacity: .3; } }
+@keyframes flow { to { stroke-dashoffset: -18; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes pulse-dot { 50% { opacity: .45; transform: scale(.86); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes breathe { 50% { transform: scale(1.025); opacity: .92; } }
+@keyframes digit-in { from { opacity: .35; transform: translateY(6px); } }
