@@ -27,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
         {CF_WEB_ANALYTICS_TOKEN && (
           <script
+            type="module"
             defer
             src="https://static.cloudflareinsights.com/beacon.min.js"
             data-cf-beacon={JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN })}
