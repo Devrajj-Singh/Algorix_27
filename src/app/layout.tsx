@@ -18,12 +18,20 @@ export const viewport: Viewport = { themeColor: theme.canvas, colorScheme: "dark
 
 /** Pre-paint preference restore prevents motion/quality flash on reload without hurting hydration. */
 const PREFS_SCRIPT = `(function(){try{var d=document.documentElement;var m=localStorage.getItem("algorix-motion");if(m==="reduced"||m==="full")d.dataset.motion=m;var q=localStorage.getItem("algorix-quality");if(q==="high"||q==="lite"||q==="auto")d.dataset.quality=q;}catch(e){}})();`;
+const CF_WEB_ANALYTICS_TOKEN = (process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN ?? "").trim();
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+        {CF_WEB_ANALYTICS_TOKEN && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN })}
+          />
+        )}
       </head>
       <body>
         <div className="grain-layer" aria-hidden />

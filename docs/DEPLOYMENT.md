@@ -13,7 +13,8 @@ ALGORIX'27 compiles to a pure static site (`out/`), so zero Node.js server is re
 4. Add **Environment Variables** (Production & Preview):
    - `NEXT_PUBLIC_SUPABASE_URL` — your `https://<ref>.supabase.co` URL
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — your Supabase Publishable / Anon key *(never `service_role`)*
-   - `NEXT_PUBLIC_SITE_URL` *(optional)* — your custom domain (e.g. `https://algorix27.in`). If omitted, `next.config.ts` falls back automatically to `CF_PAGES_URL`.
+   - `NEXT_PUBLIC_SITE_URL` *(optional)* — your live domain (e.g. `https://algorix-27.technicalclubofsciences.workers.dev` or custom domain). On Cloudflare Pages, `next.config.ts` also falls back to `CF_PAGES_URL`.
+   - `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` *(optional)* — token from **Cloudflare Dashboard → Analytics & Logs → Web Analytics** to enable privacy-first visitor/pageview/Core Web Vitals tracking (`public/_headers` already allows `cloudflareinsights.com`).
 5. Click **Save and Deploy**.
 
 Cloudflare Pages reads [`public/_headers`](../public/_headers) automatically (`out/_headers`) for strict CSP security headers and 1-year immutable caching on `/_next/static/*`, and serves `out/404.html` on missing routes.
